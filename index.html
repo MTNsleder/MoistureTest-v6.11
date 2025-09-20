@@ -1,0 +1,118 @@
+<!doctype html><html lang=en><head>
+<meta charset=utf-8><title>Moisture Test (Owner)</title>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel=manifest href=manifest.json><link rel=apple-touch-icon href=apple-touch-icon.png>
+<meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-status-bar-style content=black-translucent>
+<meta name=theme-color content=#0b5f2c>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f5f6f7;color:#111}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e5e5e5;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;z-index:10;display:flex;justify-content:center}
+header h1{margin:0;font-size:18px;line-height:1}
+main{max-width:1120px;margin:0 auto;padding:12px 14px 140px}
+fieldset{border:1px solid #ddd;border-radius:12px;background:#fff;margin:12px 0;padding:10px}legend{font-weight:600;padding:0 8px}
+label{display:block;font-size:14px;margin:8px 0 6px}input,select{width:100%;font-size:16px;padding:10px;border:1px solid #ccc;border-radius:10px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{display:block;width:100%;padding:12px;font-size:16px;margin:6px 0 0;border:0;border-radius:12px;color:#fff;background:#0a7d32;cursor:pointer}
+.btn.gray{background:#888}.small{font-size:12px;color:#666}.card{background:#fff;border:1px solid #e7e7e7;border-radius:12px;padding:12px}
+@media (max-width:520px){.row,.row3{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Moisture Test (Owner)</h1></header>
+<main>
+<fieldset><legend>Inputs</legend>
+<div class=row3>
+  <div><label>Meter reading</label><input id=reading type=number step=0.1 inputmode=decimal></div>
+  <div><label>Grain temperature</label><div class=row>
+    <select id=tempUnit><option value=C selected>°C</option><option value=F>°F</option></select>
+    <input id=tempVal type=number step=0.1 inputmode=decimal>
+  </div></div>
+  <div><label>&nbsp;</label><button class=btn id=go>Calculate</button></div>
+</div>
+<div class=row3>
+  <div><label>Meter</label><select id=meter><option value=919 selected>919 (3.5")</option><option value=minigac>Mini‑GAC</option></select></div>
+  <div><label>Crop</label><select id=crop><option value=oats selected>Oats</option><option value=wheat>Wheat</option><option value=barley>Barley</option><option value=canola>Canola</option></select></div>
+  <div><label>Sample grams</label><input id=grams type=number step=1 placeholder="auto-fills"></div>
+</div>
+<div id=result class=card><span class=small>Enter values and tap Calculate.</span></div>
+</fieldset>
+
+<fieldset><legend>Bins/Bags</legend>
+<div class=row>
+  <div class=card>
+    <div class=row>
+      <select id=wbSelect></select>
+      <button class="btn" id=wbAddBin>+ Add bin</button>
+      <button class="btn gray" id=wbClear>Clear</button>
+    </div>
+    <div class=row3 style="margin-top:8px">
+      <div><label>Entry mode</label><select id=entryMode><option value=truck selected>Truck fractions</option><option value=bushels>Bushels</option></select></div>
+      <div id=fractionBox><label>Truck fraction</label><select id=truckFrac><option value="1">1</option><option value="0.75">3/4</option><option value="0.5">1/2</option><option value="0.33">1/3</option><option value="0.25">1/4</option></select></div>
+      <div id=bushelsBox style="display:none"><label>Bushels</label><input id=wbBushels type=number step=1></div>
+    </div>
+    <div class=row3 style="margin-top:8px">
+      <div><label>Truck capacity by crop</label><select id=truckCrop><option value=oats selected>Oats</option><option value=wheat>Wheat</option><option value=barley>Barley</option><option value=canola>Canola</option></select></div>
+      <div><label>Capacity (bu)</label><input id=truckCap type=number step=1></div>
+      <div><label>&nbsp;</label><button class="btn gray" id=saveTruckCap>Save</button></div>
+    </div>
+    <div class=row style="margin-top:8px">
+      <button class=btn id=wbAddSample>Add sample to bin</button>
+      <button class="btn gray" id=wbManualAdd>Add manual log</button>
+    </div>
+  </div>
+  <div class=card>
+    <div><b>Active bin:</b> <span id=wbName>—</span></div>
+    <div class=small style="margin-top:6px">Weighted avg: <b id=wbAvg>—</b>% • Total bu: <span id=wbTotal>0</span></div>
+    <div id=wbTable style="margin-top:8px;max-height:260px;overflow:auto"></div>
+  </div>
+</div>
+</fieldset>
+
+<fieldset><legend>Team Sync</legend>
+<div class=row3>
+  <div><label>Enable</label><select id=syncEnable><option value=off >Off</option><option value=on selected>On</option></select></div>
+  <div><label>Farm ID</label><input id=farmId></div>
+  <div><label>Device name</label><input id=deviceName></div>
+</div>
+<div class=row3>
+  <div><label>Endpoint URL</label><input id=endpoint></div>
+  <div><label>Shared secret</label><input id=secret></div>
+  <div><label>Auto‑push when adding</label><select id=autoPush><option value=off >Off</option><option value=on selected>On</option></select></div>
+</div>
+<div class=row><button class=btn id=pushNow>Push last sample</button><button class=btn id=pullNow>Pull dashboard</button></div>
+<div id=syncStatus class=small style="margin-top:6px;color:#0b3c8a"></div>
+<div id=teamDash class=card style="margin-top:8px"></div>
+</fieldset>
+
+</main>
+<script>
+function jget(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}function jset(k,v){localStorage.setItem(k,JSON.stringify(v))}
+const gramsDefault={oats:200,wheat:250,barley:225,canola:250};
+function gramsStore(){return jget('grams',{})}function key(){return (meter.value||'919')+'::'+(crop.value||'oats')}function applyGramsDefault(){const saved=gramsStore()[key()]; const def=gramsDefault[crop.value]; grams.value=(saved!==undefined&&saved!=='')?saved:(def??''); }
+meter.onchange=applyGramsDefault; crop.onchange=applyGramsDefault; window.addEventListener('DOMContentLoaded',applyGramsDefault);
+function calcMoist(mrC,tC,crop){ const base = {oats:[25,16.6,0.20,-0.10], wheat:[24,15.5,0.18,-0.07], barley:[24.5,15.8,0.19,-0.08], canola:[28,8.5,0.15,-0.06]}[crop]; const M20 = base[1] + (mrC - base[0]) * base[2]; return M20 + (tC - 20)*base[3]; }
+let lastSample=null;
+go.onclick=()=>{ const mr=parseFloat(reading.value), t=parseFloat(tempVal.value), tC=(tempUnit.value==='F')?((t-32)*5/9):t; if(!(mr>0)&&!(tC>0)) { result.innerHTML='<div class=small>Enter both values.</div>'; return; } const moist=calcMoist(mr,tC,crop.value); result.innerHTML=`<b>${moist.toFixed(1)}%</b> corrected • ${crop.value} • ${meter.value}`; lastSample={ts:new Date().toISOString(), meter:meter.value, crop:crop.value, reading:mr, tempC:tC, corrected:moist}; };
+// bins
+function wbStore(){return jget('wetBins',{})}function wbSave(s){jset('wetBins',s)}
+function wbRefresh(){const s=wbStore(); if(!Object.keys(s).length){s['Wet Bin 1']={samples:[]}; wbSave(s);} wbSelect.innerHTML=''; Object.keys(s).forEach(n=>{const o=document.createElement('option'); o.value=n; o.textContent=n; wbSelect.appendChild(o);}); wbName.textContent=wbSelect.value; wbRender();}
+function wbActive(){return wbStore()[wbSelect.value]||{samples:[]}}function wbSetActive(d){const s=wbStore(); s[wbSelect.value]=d; wbSave(s)}
+wbAddBin.onclick=()=>{const s=wbStore(); const name=prompt('New bin name:','Wet Bin '+(Object.keys(s).length+1)); if(!name)return; if(s[name]){alert('Exists');return;} s[name]={samples:[]}; wbSave(s); wbRefresh();};
+wbClear.onclick=()=>{if(!confirm('Clear '+wbSelect.value+'?')) return; const s=wbStore(); s[wbSelect.value]={samples:[]}; wbSave(s); wbRender();};
+wbSelect.onchange=()=>{wbName.textContent=wbSelect.value; wbRender();};
+const defaultCaps={oats:2650,canola:1800,barley:1700,wheat:1500};
+function caps(){return jget('truckCaps',{})}function saveCaps(o){jset('truckCaps',o)}function capFor(cr){const c=caps(); return (c[cr]??defaultCaps[cr]??2000)}function refreshCapUI(){truckCap.value=capFor(truckCrop.value)}truckCrop.onchange=refreshCapUI; window.addEventListener('DOMContentLoaded',refreshCapUI);
+saveTruckCap.onclick=()=>{const v=parseFloat(truckCap.value); if(!(v>0)){alert('Enter capacity');return;} const c=caps(); c[truckCrop.value]=v; saveCaps(c); alert('Saved');};
+entryMode.onchange=()=>{const m=entryMode.value; fractionBox.style.display=(m==='truck')?'block':'none'; bushelsBox.style.display=(m==='bushels')?'block':'none';};
+function currentBushels(){ if(entryMode.value==='bushels') return parseFloat(wbBushels.value)||0; const frac=parseFloat(truckFrac.value)||0; const cap=capFor(crop.value); return Math.round(frac*cap);}
+function wbAddCurrent(calcBased){ const bu=currentBushels(); if(!(bu>0)){alert('Enter bushels or pick a fraction');return;} let moist=null; if(calcBased){ if(!lastSample){alert('Calculate first');return;} moist=lastSample.corrected; } else { const mo=prompt('Moisture %:'); if(mo===null) return; moist=parseFloat(mo)||0; } const b=wbActive(); b.samples.push({id:crypto.randomUUID(),ts:new Date().toISOString(),moisture:moist,bu:bu,crop:crop.value,source:calcBased?'calc':'manual'}); wbSetActive(b); wbRender(); maybeAutoPush(bu,moist); }
+wbAddSample.onclick=()=>wbAddCurrent(true); wbManualAdd.onclick=()=>wbAddCurrent(false);
+function wbRender(){ const b=wbActive(); let sum=0,total=0;(b.samples||[]).forEach(r=>{sum+=Number(r.moisture||0)*Number(r.bu||0); total+=Number(r.bu||0);}); const avg=total?sum/total:null; wbAvg.textContent=avg?avg.toFixed(1):'—'; wbTotal.textContent=total||0; if(!b.samples||!b.samples.length){wbTable.innerHTML='<div class=small>No samples.</div>';return;} let rows='<table><thead><tr><th>time</th><th>crop</th><th>%</th><th>bu</th><th>actions</th></tr></thead><tbody>'; b.samples.slice().reverse().forEach(r=>{rows+=`<tr><td>${r.ts.slice(5,16).replace('T',' ')}</td><td>${r.crop||''}</td><td>${Number(r.moisture).toFixed(1)}</td><td>${Number(r.bu).toFixed(0)}</td><td><span class="action" data-act="edit" data-id="${r.id}">edit</span> · <span class="action" data-act="del" data-id="${r.id}">delete</span></td></tr>`;}); rows+='</tbody></table>'; wbTable.innerHTML=rows; Array.from(wbTable.querySelectorAll('.action')).forEach(a=>a.onclick=(ev)=>{ const id=ev.target.getAttribute('data-id'); const act=ev.target.getAttribute('data-act'); const data=wbActive(); const idx=(data.samples||[]).findIndex(x=>x.id===id); if(idx<0) return; if(act==='del'){ if(!confirm('Delete entry?')) return; data.samples.splice(idx,1); wbSetActive(data); wbRender(); } if(act==='edit'){ const e=data.samples[idx]; const mo=prompt('Moisture %', e.moisture); if(mo===null) return; const bu=prompt('Bushels', e.bu); if(bu===null) return; e.moisture=parseFloat(mo)||0; e.bu=parseFloat(bu)||0; data.samples[idx]=e; wbSetActive(data); wbRender(); } }); }
+function sget(){return jget('syncSettings',null)}function sset(v){jset('syncSettings',v)}
+function syncLoad(){let s=sget(); if(!s){ s={on:true=='true', farmId:'', device:'', url:'', secret:'', auto:true=='true'}; jset('syncSettings',s); } syncEnable.value=s.on?'on':'off'; farmId.value=s.farmId||''; deviceName.value=s.device||''; endpoint.value=s.url||''; secret.value=s.secret||''; autoPush.value=s.auto?'on':'off';}
+function syncSave(){sset({on:syncEnable.value==='on', farmId:farmId.value.trim(), device:deviceName.value.trim(), url:endpoint.value.trim(), secret:secret.value.trim(), auto:(autoPush.value==='on')});}
+[syncEnable,farmId,deviceName,endpoint,secret,autoPush].forEach(el=>el.addEventListener('change',syncSave));
+async function pushSample(payload){ const s=sget(); if(!s.on){syncStatus.textContent='Sync OFF'; return false;} if(!s.url||!s.farmId){syncStatus.textContent='Set endpoint URL and Farm ID'; return false;} try{ const resp=await fetch(s.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); const js=await resp.json(); syncStatus.textContent='Pushed ✓ '+(js.message||''); return true; }catch(e){ syncStatus.textContent='Push failed: '+e; return false; } }
+pushNow.onclick=()=>{ if(!lastSample){syncStatus.textContent='No last sample'; return;} const bu=(currentBushels()||0); const payload={action:'addSample', secret:(sget().secret||''), farmId:(sget().farmId||''), device:(sget().device||'iPhone'), bin:wbSelect.value||'Wet Bin 1', sample:{meter:meter.value,crop:crop.value,read:reading.value,tempC:(tempUnit.value==='F'?((parseFloat(tempVal.value)-32)*5/9):parseFloat(tempVal.value)),corrected:lastSample.corrected,bushels:bu,grams:grams.value||''}}; pushSample(payload); };
+function maybeAutoPush(bu,moist){ const s=sget(); if(!(s.on && s.auto)) return; const payload={action:'addSample', secret:(s.secret||''), farmId:(s.farmId||''), device:(s.device||'iPhone'), bin:wbSelect.value||'Wet Bin 1', sample:{meter:meter.value,crop:crop.value,read:reading.value,tempC:(tempUnit.value==='F'?((parseFloat(tempVal.value)-32)*5/9):parseFloat(tempVal.value)),corrected:(moist||0),bushels:(bu||0),grams:grams.value||''}}; pushSample(payload); }
+async function pullDash(){ const s=sget(); if(!s.on){syncStatus.textContent='Sync OFF'; return;} if(!s.url||!s.farmId){syncStatus.textContent='Set endpoint URL and Farm ID'; return;} try{ const resp=await fetch(s.url+'?action=getBins&farmId='+encodeURIComponent(s.farmId)+'&secret='+(s.secret||'')); const js=await resp.json(); const bins=js.bins||{}; let html=''; Object.keys(bins).forEach(name=>{const b=bins[name]; html+=`<div style="margin-bottom:10px"><b>${name}</b> — avg ${(b.avg??0).toFixed(1)}% • bu ${b.total||0}</div>`;}); teamDash.innerHTML= html || '<span class=small>No bins yet.</span>'; syncStatus.textContent='Pulled ✓'; }catch(e){ syncStatus.textContent='Pull failed: '+e; } }
+pullNow.onclick=pullDash;
+window.addEventListener('DOMContentLoaded',()=>{syncLoad(); wbRefresh();});
+</script></body></html>
